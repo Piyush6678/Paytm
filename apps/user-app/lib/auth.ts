@@ -1,6 +1,16 @@
-import {db} from "@repo/db"
+import {db} from "@repo/db/client"
 import  CredentialsProvider  from "next-auth/providers/credentials"
 import bcrypt from "bcrypt"
+
+declare module "next-auth"{
+    interface Session{
+        user:{
+            id:string;
+            name?:string| null;
+            number? :string|null;
+        }
+    }
+}
 export const authOptions={ 
     providers:[
         CredentialsProvider({
@@ -9,8 +19,12 @@ export const authOptions={
                 phone:{label:"Phone number ",type:"text",placeholder:"9999999999"},
                 password:{label:"Password",type:"password"}
             },
-            async authorize(credentials:any){
-                const hashedPassword = await bcrypt.hash(credentials.password,10)
+            async authorize(credentials:Record<"phone"|"password",string>|undefined){
+          if(!credentials){
+            return null
+          }
+                const hashedPassword = await 
+                bcrypt.hash(credentials.password,10)
                 const existingUser=await db.user.findFirst({
                     where:{
                         number:credentials.phone
@@ -47,7 +61,7 @@ export const authOptions={
     ],
     secret:process.env.JWT_SECRET||"secret",
     callbacks:{
-        async session({token,session}:any){
+        async session({token,session}: { token: JWT; session: Session }){
             session.user.id=token.sub
             return session
         }
