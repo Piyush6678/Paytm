@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Providers } from "./providers";
+import { AppbarClient } from "../components/AppbarClient";
 
 
 
@@ -26,9 +27,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <Providers>
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
+        <AppbarClient/>
         {children}
       </body>
+      </Providers>
     </html>
   );
 }
